@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import fs from 'fs';
+import { mountExhibitionModule } from './exhibitionModule.js';
 import * as webpush from 'web-push';
 
 dotenv.config();
@@ -2529,6 +2530,7 @@ app.get('/api/public/email-preview', (req, res) => {
   res.send(html);
 });
 
+mountExhibitionModule(app, { secret });
 app.get('/api/push/vapid-public-key', (req, res) => {
   res.json({ publicKey: vapidKeys.publicKey });
 });
