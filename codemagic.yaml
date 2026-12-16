@@ -6,9 +6,6 @@ workflows:
     integrations:
       app_store_connect: Codemagic
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: in.spandanatech.vams
       node: 22
       xcode: latest
     scripts:
@@ -22,8 +19,11 @@ workflows:
           cd frontend
           npx cap add ios
           npx cap sync ios
-      - name: Set up code signing settings on Xcode project
+      - name: Initialize keychain & fetch/create signing files
         script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create
+          keychain add-certificates
           xcode-project use-profiles
       - name: Build ipa for distribution
         script: |
