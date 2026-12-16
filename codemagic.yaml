@@ -36,24 +36,15 @@ workflows:
           xcode-project use-profiles --project "frontend/ios/App/App.xcodeproj"
       - name: Build ipa for distribution
         script: |
-          PROFILE_PATH=$(ls -t ./profiles/*.mobileprovision | head -n 1)
-          echo "Using profile: $PROFILE_PATH"
-          PROFILE_PLIST=$(mktemp)
-          security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
-          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$PROFILE_PLIST")
-          TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$PROFILE_PLIST")
-          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$PROFILE_PLIST")
-
           xcodebuild -resolvePackageDependencies -project "frontend/ios/App/App.xcodeproj" -scheme "App"
           xcodebuild archive \
             -project "frontend/ios/App/App.xcodeproj" \
             -scheme "App" \
             -configuration Release \
             -archivePath "build/ios/xcarchive/App.xcarchive" \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
-            CODE_SIGN_IDENTITY="Apple Distribution"
+            -allowProvisioningUpdates \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="YQ5X442UFF"
 
           cat << EOF > exportOptions.plist
           <?xml version="1.0" encoding="UTF-8"?>
@@ -61,12 +52,8 @@ workflows:
           <plist version="1.0">
           <dict>
             <key>method</key><string>app-store-connect</string>
-            <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>manual</string>
-            <key>provisioningProfiles</key>
-            <dict>
-              <key>in.spandanatech.vams</key><string>$PROFILE_NAME</string>
-            </dict>
+            <key>teamID</key><string>YQ5X442UFF</string>
+            <key>signingStyle</key><string>automatic</string>
           </dict>
           </plist>
           EOF
@@ -74,7 +61,8 @@ workflows:
           xcodebuild -exportArchive \
             -archivePath "build/ios/xcarchive/App.xcarchive" \
             -exportOptionsPlist exportOptions.plist \
-            -exportPath "build/ios/ipa"
+            -exportPath "build/ios/ipa" \
+            -allowProvisioningUpdates
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
