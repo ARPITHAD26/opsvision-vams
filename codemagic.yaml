@@ -6,9 +6,6 @@ workflows:
     integrations:
       app_store_connect: Codemagic
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: in.spandanatech.vams
       node: 22
       xcode: latest
     scripts:
@@ -26,9 +23,12 @@ workflows:
           fi
           npx cap add ios
           npx cap sync ios
-      - name: Set Bundle ID & apply provisioning profiles
+      - name: Initialize keychain & fetch/create signing files
         script: |
           sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/PRODUCT_BUNDLE_IDENTIFIER = in.spandanatech.vams;/g' frontend/ios/App/App.xcodeproj/project.pbxproj
+          keychain initialize
+          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create
+          keychain add-certificates
           xcode-project use-profiles --project "frontend/ios/App/App.xcodeproj"
       - name: Build ipa for distribution
         script: |
