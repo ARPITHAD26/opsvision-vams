@@ -17,6 +17,7 @@ workflows:
       - name: Add & sync Capacitor iOS project
         script: |
           cd frontend
+          npm install @capacitor/ios
           npx cap add ios
           npx cap sync ios
       - name: Initialize keychain & fetch/create signing files
