@@ -17,7 +17,7 @@ workflows:
       - name: Add & sync Capacitor iOS project
         script: |
           cd frontend
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8
           if [ ! -f capacitor.config.json ]; then
             npx cap init "Swagatham VMS" "in.spandanatech.vams" --web-dir dist
           fi
