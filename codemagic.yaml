@@ -27,12 +27,16 @@ workflows:
         script: |
           sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/PRODUCT_BUNDLE_IDENTIFIER = in.spandanatech.vams;/g' frontend/ios/App/App.xcodeproj/project.pbxproj
           keychain initialize
-          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create
+          mkdir -p ./profiles
+          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create --profiles-dir ./profiles
           keychain add-certificates
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp ./profiles/*.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/" || true
+          cp ./profiles/*.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/" || true
           xcode-project use-profiles --project "frontend/ios/App/App.xcodeproj"
       - name: Build ipa for distribution
         script: |
-          PROFILE_PATH=$(find ~/Library -name "*.mobileprovision" | head -n 1)
+          PROFILE_PATH=$(ls -t ./profiles/*.mobileprovision | head -n 1)
           echo "Using profile: $PROFILE_PATH"
           PROFILE_PLIST=$(mktemp)
           security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
