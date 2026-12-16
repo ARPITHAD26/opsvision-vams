@@ -40,7 +40,8 @@ workflows:
             xcodebuild -resolvePackageDependencies -project "frontend/ios/App/App.xcodeproj" -scheme "App"
             xcode-project build-ipa \
               --project "frontend/ios/App/App.xcodeproj" \
-              --scheme "App"
+              --scheme "App" \
+              --archive-flags="-allowProvisioningUpdates"
           fi
     artifacts:
       - build/ios/ipa/*.ipa
