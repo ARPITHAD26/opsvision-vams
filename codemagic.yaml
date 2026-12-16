@@ -17,7 +17,10 @@ workflows:
       - name: Add & sync Capacitor iOS project
         script: |
           cd frontend
-          npm install @capacitor/ios
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          if [ ! -f capacitor.config.json ]; then
+            npx cap init "Swagatham VMS" "in.spandanatech.vams" --web-dir dist
+          fi
           npx cap add ios
           npx cap sync ios
       - name: Initialize keychain & fetch/create signing files
