@@ -31,9 +31,16 @@ workflows:
           xcode-project use-profiles
       - name: Build ipa for distribution
         script: |
-          xcode-project build-ipa \
-            --project "frontend/ios/App/App.xcodeproj" \
-            --scheme "App"
+          if [ -d "frontend/ios/App/App.xcworkspace" ]; then
+            xcode-project build-ipa \
+              --workspace "frontend/ios/App/App.xcworkspace" \
+              --scheme "App"
+          else
+            xcodebuild -resolvePackageDependencies -project "frontend/ios/App/App.xcodeproj" -scheme "App"
+            xcode-project build-ipa \
+              --project "frontend/ios/App/App.xcodeproj" \
+              --scheme "App"
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
