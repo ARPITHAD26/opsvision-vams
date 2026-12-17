@@ -37,32 +37,9 @@ workflows:
       - name: Build ipa for distribution
         script: |
           xcodebuild -resolvePackageDependencies -project "frontend/ios/App/App.xcodeproj" -scheme "App"
-          xcodebuild archive \
-            -project "frontend/ios/App/App.xcodeproj" \
-            -scheme "App" \
-            -configuration Release \
-            -archivePath "build/ios/xcarchive/App.xcarchive" \
-            -allowProvisioningUpdates \
-            CODE_SIGN_STYLE=Automatic \
-            DEVELOPMENT_TEAM="YQ5X442UFF"
-
-          cat << EOF > exportOptions.plist
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>teamID</key><string>YQ5X442UFF</string>
-            <key>signingStyle</key><string>automatic</string>
-          </dict>
-          </plist>
-          EOF
-
-          xcodebuild -exportArchive \
-            -archivePath "build/ios/xcarchive/App.xcarchive" \
-            -exportOptionsPlist exportOptions.plist \
-            -exportPath "build/ios/ipa" \
-            -allowProvisioningUpdates
+          xcode-project build-ipa \
+            --project "frontend/ios/App/App.xcodeproj" \
+            --scheme "App"
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
