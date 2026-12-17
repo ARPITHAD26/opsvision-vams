@@ -25,19 +25,23 @@ workflows:
           npx cap sync ios
       - name: Initialize keychain & fetch/create signing files
         script: |
+          set -e
           sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/PRODUCT_BUNDLE_IDENTIFIER = in.spandanatech.vams;/g' frontend/ios/App/App.xcodeproj/project.pbxproj
           keychain initialize
-          mkdir -p ./profiles
-          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create --profiles-dir ./profiles
+          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create
           keychain add-certificates
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
-          cp ./profiles/*.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/" || true
-          cp ./profiles/*.mobileprovision "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/" || true
-          xcode-project use-profiles --project "frontend/ios/App/App.xcodeproj"
+          find "$HOME/Library" -name "*.mobileprovision" -exec ls -la {} +
       - name: Build ipa for distribution
         script: |
-          PROFILE_PATH=$(ls -t ./profiles/*.mobileprovision | head -n 1)
+          set -e
+          PROFILE_PATH=$(find "$HOME/Library" -name "*.mobileprovision" | head -n 1)
           echo "Using profile: $PROFILE_PATH"
+          if [ -z "$PROFILE_PATH" ]; then
+            echo "ERROR: No .mobileprovision file found!"
+            exit 1
+          fi
+          mkdir -p "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/" || true
           security cms -D -i "$PROFILE_PATH" > profile.plist
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" profile.plist)
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" profile.plist)
