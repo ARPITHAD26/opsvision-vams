@@ -28,7 +28,8 @@ workflows:
           set -e
           sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/PRODUCT_BUNDLE_IDENTIFIER = in.spandanatech.vams;/g' frontend/ios/App/App.xcodeproj/project.pbxproj
           keychain initialize
-          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create
+          openssl genrsa -out cert_key.pem 2048
+          app-store-connect fetch-signing-files "in.spandanatech.vams" --type IOS_APP_STORE --create --certificate-key=@file:cert_key.pem
           keychain add-certificates
           find "$HOME/Library" -name "*.mobileprovision" -exec ls -la {} +
       - name: Build ipa for distribution
